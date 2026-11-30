@@ -1,0 +1,13 @@
+sources:
+  - name: jaffle_shop
+    database: dbt
+    schema: jaffle_shop
+    tables:
+      - name: orders
+      - name: customers
+
+  - name: stripe
+    database: dbt
+    schema: stripe
+    tables:
+      - name: payments

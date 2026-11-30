@@ -4,4 +4,4 @@ select
     order_date,
     status
 
-from dbt.default.jaffle_shop_orders
+from {{ source('jaffle_shop', 'orders') }}

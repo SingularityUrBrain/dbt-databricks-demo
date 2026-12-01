@@ -1,0 +1,37 @@
+models:
+  - name: stg_stripe__payments
+    description: >
+      Cleaned Stripe payment attempts for Jaffle Shop orders. One row per
+      payment attempt (success or fail). Renames source columns to
+      snake_case and converts `amount` from cents to dollars. Orders may
+      appear more than once when multiple attempts or tenders exist.
+    columns:
+      - name: payment_id
+        description: Unique Stripe payment identifier (`payments.id`).
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: >
+          Order this payment attempt belongs to (`payments.orderid`).
+          Joins to `stg_jaffle_shop__orders.order_id`.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_jaffle_shop__orders')
+                field: order_id
+      - name: payment_method
+        description: >
+          Tender used for the attempt: `credit_card`, `bank_transfer`,
+          `coupon`, or `gift_card`.
+      - name: payment_status
+        description: >
+          Attempt outcome: `success` or `fail`. Finance marts sum only
+          successful payments into order/customer revenue.
+      - name: payment_amount
+        description: >
+          Charge amount in dollars (`source.amount / 100`). Can be `0`
+          for zero-capture attempts. Negative refunds are possible in
+          principle and are guarded by a singular test.
+      - name: created_at
+        description: Date the payment attempt was created in Stripe.

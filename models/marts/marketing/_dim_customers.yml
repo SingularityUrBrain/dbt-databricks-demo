@@ -1,0 +1,36 @@
+models:
+  - name: dim_customers
+    description: >
+      Customer dimension for marketing analytics. One row per customer
+      from `stg_jaffle_shop__customers`, left-joined to order and
+      successful-payment aggregates. Customers with no orders remain in
+      the table with `number_of_orders = 0` and null order-date /
+      lifetime-value fields (~38% of rows in the current extract).
+    columns:
+      - name: customer_id
+        description: Unique customer key; grain of this table.
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: Customer's given name from the app.
+      - name: last_name
+        description: Customer's family name from the app.
+      - name: first_order_date
+        description: >
+          Earliest `order_date` for the customer. Null when the customer
+          has never placed an order.
+      - name: most_recent_order_date
+        description: >
+          Latest `order_date` for the customer. Null when the customer
+          has never placed an order.
+      - name: number_of_orders
+        description: >
+          Count of orders placed by the customer. Coalesced to `0` when
+          they have none.
+      - name: lifetime_value
+        description: >
+          Sum of successful Stripe payment amounts across all of the
+          customer's orders, in dollars. Null (not zero) when the
+          customer has never placed an order; otherwise includes orders
+          whose successful payments sum to zero.

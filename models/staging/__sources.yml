@@ -1,28 +1,90 @@
 sources:
   - name: jaffle_shop
-    description: A clone of a Postgres database
+    description: >
+      Application database clone for the Jaffle Shop e-commerce demo.
+      Contains customers and their orders from early 2018. Grain and keys
+      are clean in this dataset (no orphan orders).
     database: dbt
     schema: jaffle_shop
     tables:
-      - name: orders
-        description: Raw orders data
-        columns:
-          - name: id
-            description: Primary key
-            data_tests:
-              - unique
-              - not_null
       - name: customers
-        description: Raw customers data
+        description: >
+          One row per registered customer in the Jaffle Shop app.
+          Includes customers who have never placed an order (~38% in the
+          current extract).
         columns:
           - name: id
-            description: Primary key
+            description: >
+              Surrogate customer key from the app. Unique and always
+              present; renamed to `customer_id` in staging.
             data_tests:
               - unique
               - not_null
+          - name: first_name
+            description: Customer's given name as entered at registration.
+          - name: last_name
+            description: >
+              Customer's family name. In this extract values are often
+              abbreviated to an initial plus a period (e.g. `P.`).
+
+      - name: orders
+        description: >
+          One row per order placed in the Jaffle Shop app. Covers
+          2018-01-01 through 2018-04-09. Every order references an
+          existing customer (`user_id`).
+        columns:
+          - name: id
+            description: >
+              Surrogate order key from the app. Unique and always present;
+              renamed to `order_id` in staging.
+            data_tests:
+              - unique
+              - not_null
+          - name: user_id
+            description: >
+              Foreign key to `customers.id`. Renamed to `customer_id` in
+              staging to match the rest of the project.
+          - name: order_date
+            description: Calendar date the order was placed (no time component).
+          - name: status
+            description: "{{ doc('order_status') }}"
 
   - name: stripe
+    description: >
+      Stripe payment events for Jaffle Shop orders. Amounts are stored in
+      cents. An order can have multiple payment attempts (retries / split
+      tenders); ~17 orders in this extract have more than one payment row.
     database: dbt
     schema: stripe
     tables:
       - name: payments
+        description: >
+          One row per payment attempt against an order. Includes both
+          successful and failed charges. Every payment references an
+          existing `jaffle_shop.orders` row.
+        columns:
+          - name: id
+            description: >
+              Stripe payment identifier. Unique and always present;
+              renamed to `payment_id` in staging.
+          - name: orderid
+            description: >
+              Foreign key to `jaffle_shop.orders.id`. Renamed to
+              `order_id` in staging.
+          - name: paymentmethod
+            description: >
+              Tender used for the attempt. Observed values:
+              `credit_card`, `bank_transfer`, `coupon`, `gift_card`.
+          - name: status
+            description: >
+              Outcome of the attempt. Observed values: `success`, `fail`.
+              Downstream revenue metrics should typically include only
+              `success` rows.
+          - name: amount
+            description: >
+              Charge amount in cents (integer). Can be `0` (promo / zero
+              capture). Converted to dollars in staging.
+          - name: created
+            description: >
+              Date the payment attempt was created. Aligns with the
+              order-date window (2018-01-01 to 2018-04-09).

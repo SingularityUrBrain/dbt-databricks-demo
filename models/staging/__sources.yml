@@ -1,17 +1,22 @@
 sources:
   - name: jaffle_shop
+    description: A clone of a Postgres database
     database: dbt
     schema: jaffle_shop
     tables:
       - name: orders
+        description: Raw orders data
         columns:
           - name: id
+            description: Primary key
             data_tests:
               - unique
               - not_null
       - name: customers
+        description: Raw customers data
         columns:
           - name: id
+            description: Primary key
             data_tests:
               - unique
               - not_null

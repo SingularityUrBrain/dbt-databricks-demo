@@ -1,0 +1,70 @@
+models:
+  - name: fct_customer_orders
+    description: >
+      Order-level finance fact enriched with customer context and running
+      lifetime value. One row per order from `stg_jaffle_shop__orders`,
+      joined to non-failed Stripe payments and customer attributes. Use
+      `dim_customers` when you only need customer-grain attributes; this
+      model is for order-grain analysis that also needs new-vs-return
+      status and cumulative paid amount through each order.
+    columns:
+      - name: order_id
+        description: Unique order key; grain of this table.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer who placed the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_placed_at
+        description: Calendar date the order was placed.
+      - name: order_status
+        description: "{{ doc('order_status') }}"
+      - name: total_amount_paid
+        description: >
+          Sum of non-failed Stripe payment amounts for the order, in
+          dollars. Null when the order has no non-failed payments.
+      - name: payment_finalized_date
+        description: >
+          Latest `created_at` among non-failed payments for the order.
+          Null when there are none.
+      - name: customer_first_name
+        description: >
+          Customer's given name denormalized from staging for convenient
+          order-grain reporting. Prefer `dim_customers` for customer-only
+          attributes.
+      - name: customer_last_name
+        description: >
+          Customer's family name denormalized from staging for convenient
+          order-grain reporting. Prefer `dim_customers` for customer-only
+          attributes.
+      - name: transaction_seq
+        description: >
+          Global sequence of orders by ascending `order_id` (1 = earliest
+          order in the extract).
+      - name: customer_sales_seq
+        description: >
+          Per-customer sequence of orders by ascending `order_id`
+          (1 = that customer's first order).
+      - name: nvsr
+        description: >
+          `new` when `order_placed_at` equals the customer's first order
+          date; otherwise `return`.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['new', 'return']
+      - name: customer_lifetime_value
+        description: >
+          Running sum of `total_amount_paid` for the customer through this
+          order (ordered by `order_id`). Measures cumulative revenue at
+          each purchase, not the customer's final lifetime total.
+      - name: fdos
+        description: >
+          Customer's earliest order date; repeated on every order row for
+          that customer.

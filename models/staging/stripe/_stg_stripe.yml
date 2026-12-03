@@ -30,8 +30,10 @@ models:
           successful payments into order/customer revenue.
       - name: payment_amount
         description: >
-          Charge amount in dollars (`source.amount / 100`). Can be `0`
-          for zero-capture attempts. Negative refunds are possible in
-          principle and are guarded by a singular test.
+          Charge amount in dollars as `decimal(16, 2)`, from integer
+          cents (`cast(amount / 100.0 as decimal(16, 2))`). Avoids float
+          rounding on money. Can be `0` for zero-capture attempts;
+          negative refunds are possible in principle and are guarded by
+          a singular test.
       - name: created_at
         description: Date the payment attempt was created in Stripe.

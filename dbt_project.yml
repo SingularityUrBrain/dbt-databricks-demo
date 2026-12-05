@@ -35,6 +35,12 @@ clean-targets:         # directories to be removed by `dbt clean`
 # continue to be built as views. These settings can be overridden in the individual model files
 # using the `{{ config(...) }}` macro.
 
+# Ensure Fusion resolves dbt_utils dispatched macros in the package namespace
+# (not only the root project). Needed by audit_helper and similar packages.
+dispatch:
+  - macro_namespace: dbt_utils
+    search_order: ['jaffle_shop', 'dbt_utils']
+
 models:
   jaffle_shop:
     # Applies to all files under models/example/

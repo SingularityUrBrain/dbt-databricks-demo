@@ -7,7 +7,7 @@ WITH paid_orders as (select Orders.ID as order_id,
         C.FIRST_NAME    as customer_first_name,
             C.LAST_NAME as customer_last_name
     FROM dbt.jaffle_shop.orders as Orders
-    left join (select ORDERID as order_id, max(CREATED) as payment_finalized_date, sum(AMOUNT) / 100.0 as total_amount_paid
+    left join (select ORDERID as order_id, max(CREATED) as payment_finalized_date, cast(sum(AMOUNT) / 100.0 as decimal(18, 2)) as total_amount_paid
 from dbt.stripe.payments
 where STATUS <> 'fail'
 group by 1) p ON orders.ID = p.order_id

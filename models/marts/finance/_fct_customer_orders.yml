@@ -2,11 +2,10 @@ models:
   - name: fct_customer_orders
     description: >
       Order-level finance fact enriched with customer context and running
-      lifetime value. One row per order from `stg_jaffle_shop__orders`,
-      joined to non-failed Stripe payments and customer attributes. Use
-      `dim_customers` when you only need customer-grain attributes; this
-      model is for order-grain analysis that also needs new-vs-return
-      status and cumulative paid amount through each order.
+      lifetime value. One row per order from `int_orders`, joined to
+      `int_customers` for name and first-order attributes, then sequenced
+      with new-vs-return and running paid amount. Use `dim_customers`
+      when you only need customer-grain attributes.
     columns:
       - name: order_id
         description: Unique order key; grain of this table.

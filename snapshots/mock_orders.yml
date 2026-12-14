@@ -1,0 +1,9 @@
+snapshots:
+  - name: orders_snapshot
+    relation: source('jaffle_shop', 'orders')
+    config:
+      schema: snapshots
+      unique_key: ID
+      strategy: check
+      check_cols: ['USER_ID', 'ORDER_DATE', 'STATUS']   # column names should be UPPERCASE
+      hard_deletes: invalidate
